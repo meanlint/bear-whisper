@@ -4,7 +4,7 @@
 
 **Bear Whisper** 是一款基于 [aadnk/whisper-webui](https://gitlab.com/aadnk/whisper-webui)（Apache License 2.0）深度增强的多引擎语音识别与字幕工作台，提供 **中/英双语界面**、**6 套配色 × 明暗主题切换**、**📊 运行统计与硬件监控**，以及 **NVIDIA CUDA / AMD ROCm / Apple Silicon / CPU 跨平台自动检测与一键部署**。
 
-> **开源协议与归属声明（Apache-2.0）**：本项目衍生自 [aadnk/whisper-webui](https://gitlab.com/aadnk/whisper-webui)，继续遵循 [LICENSE.md](LICENSE.md)（Apache License 2.0）开源。  
+> **开源协议与归属声明（Apache-2.0）**：本项目衍生自 [aadnk/whisper-webui](https://gitlab.com/aadnk/whisper-webui)，继续遵循 [Apache License 2.0 开源协议](LICENSE.md)。  
 > **模型权重提示**：本仓库不含任何模型权重文件，所有模型均在本地运行时按需下载；启用 `mms-fa` 词级强制对齐时下载的 Meta MMS 权重遵循 CC-BY-NC 4.0（仅限非商业用途）；启用 `pyannote-3.1` 需用户自行在 HuggingFace 同意模型协议并配置个人 Token。
 
 ---
@@ -46,7 +46,7 @@
   - 结合时间轴自动清理 ASR 复读幻觉、片尾水印与无意义杂音刷屏；
   - 支持 **整份字幕一口气发送**（`batch_size=0`）或 **分批滚动历史上下文**，具备 SSE 流式接收、截断抢救与超时熔断保护。
 - **🚀 跨平台硬件自动检测与一键部署**：
-  - 自动识别 **NVIDIA CUDA**、**AMD ROCm**、**Apple Silicon** 与 **CPU** 并生成 `config.local.json5`；详见 [DEPLOY.zh-CN.md](DEPLOY.zh-CN.md)（[English](DEPLOY.md)）。
+  - 自动识别 **NVIDIA CUDA**、**AMD ROCm**、**Apple Silicon** 与 **CPU** 并生成 `config.local.json5`；详见 [跨平台部署指南](DEPLOY.zh-CN.md)（[English](DEPLOY.md)）。
 
 ---
 
@@ -75,5 +75,6 @@
 - `WHISPER_WEBUI_LLM_BASE_URL` / `WHISPER_WEBUI_LLM_API_KEY` / `WHISPER_WEBUI_LLM_MODEL`：自定义 LLM 校对/翻译接口；
 - `QWEN3_ASR_SOURCE`：默认 `huggingface`（全球官方源），国内网络可设为 `modelscope` 加速下载。
 
-详细使用说明（WebUI、模型与预设选择、LLM 校对翻译、CLI 与 API）请参阅 [USAGE.zh-CN.md](USAGE.zh-CN.md)（[English](USAGE.md)）。  
-跨平台部署说明请参阅 [DEPLOY.zh-CN.md](DEPLOY.zh-CN.md)（[English](DEPLOY.md)）。
+## 📚 使用与部署文档
+- **[详细使用指南](USAGE.zh-CN.md)**（[English](USAGE.md)）— WebUI 操作、模型与预设选择、LLM 校对翻译、CLI 命令行与 OpenAI 接口
+- **[跨平台部署指南](DEPLOY.zh-CN.md)**（[English](DEPLOY.md)）— NVIDIA CUDA、AMD ROCm、Apple Silicon 与 CPU 部署说明

@@ -4,7 +4,7 @@
 
 **Bear Whisper** is an enhanced multi-engine speech recognition and subtitle studio built upon [aadnk/whisper-webui](https://gitlab.com/aadnk/whisper-webui) (Apache License 2.0). It combines modern ASR backends, vocal isolation, neural VAD, multilingual word-level forced alignment, dual-backend speaker diarization, and full-context LLM subtitle proofreading/translation in a bilingual light/dark Gradio 5 WebUI with automatic hardware detection.
 
-> **License & Attribution (Apache-2.0)**: Derived from [aadnk/whisper-webui](https://gitlab.com/aadnk/whisper-webui) and distributed under [LICENSE.md](LICENSE.md) (Apache License 2.0).  
+> **License & Attribution (Apache-2.0)**: Derived from [aadnk/whisper-webui](https://gitlab.com/aadnk/whisper-webui) and distributed under the [Apache License 2.0](LICENSE.md).  
 > **Model Weights Notice**: No model weights are bundled in this repository; all models are downloaded on demand at runtime. Meta MMS forced-alignment weights (`mms-fa`, fetched via `torchaudio`) are licensed under CC-BY-NC 4.0 (non-commercial use). `pyannote-3.1` is a gated HuggingFace model requiring each user to accept its terms and supply a personal token.
 
 ---
@@ -46,7 +46,7 @@ Compared with typical single-engine Whisper WebUIs and basic transcription scrip
   - Automatically cleans ASR repetition hallucinations, phantom watermarks, and filler spam using timestamps;
   - Supports **one-shot full-subtitle processing** (`batch_size=0`) or **batched rolling history**, with SSE streaming, truncated-JSON salvage, and timeout circuit-breaking.
 - **🚀 Automatic Hardware Detection & Cross-Platform Setup**:
-  - Automatically detects **NVIDIA CUDA**, **AMD ROCm**, **Apple Silicon**, and **CPU** to generate an optimized `config.local.json5`. See [DEPLOY.md](DEPLOY.md) ([简体中文](DEPLOY.zh-CN.md)).
+  - Automatically detects **NVIDIA CUDA**, **AMD ROCm**, **Apple Silicon**, and **CPU** to generate an optimized `config.local.json5`. See the [Deployment Guide](DEPLOY.md) ([简体中文](DEPLOY.zh-CN.md)).
 
 ---
 
@@ -75,5 +75,6 @@ Copy `.env.example` to `.env` (automatically created by `setup.sh` / `setup.ps1`
 - `WHISPER_WEBUI_LLM_BASE_URL` / `WHISPER_WEBUI_LLM_API_KEY` / `WHISPER_WEBUI_LLM_MODEL`: Custom OpenAI-compatible LLM post-processing endpoint;
 - `QWEN3_ASR_SOURCE`: Defaults to `huggingface` (global); optionally set to `modelscope` for faster downloads in Mainland China.
 
-For detailed usage instructions (WebUI, presets, LLM post-processing, CLI & API), see [USAGE.md](USAGE.md) ([简体中文](USAGE.zh-CN.md)).  
-For cross-platform deployment instructions, see [DEPLOY.md](DEPLOY.md) ([简体中文](DEPLOY.zh-CN.md)).
+## 📚 Documentation
+- **[User Guide](USAGE.md)** ([简体中文](USAGE.zh-CN.md)) — WebUI walkthrough, model selection, presets, LLM post-processing, CLI, and OpenAI API
+- **[Deployment Guide](DEPLOY.md)** ([简体中文](DEPLOY.zh-CN.md)) — Cross-platform setup for NVIDIA CUDA, AMD ROCm, Apple Silicon, and CPU
