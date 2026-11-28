@@ -1,6 +1,11 @@
 from typing import List, Optional
 
-from src.diarization.diarization import DEFAULT_DIARIZATION_BACKEND, Diarization, DiarizationEntry
+from src.diarization.diarization import (
+    DEFAULT_DIARIZATION_BACKEND,
+    Diarization,
+    DiarizationEntry,
+    resolve_diarization_backend,
+)
 from src.modelCache import GLOBAL_MODEL_CACHE, ModelCache
 from src.vadParallel import ParallelContext
 
@@ -16,7 +21,7 @@ class DiarizationContainer:
         model_dir: Optional[str] = None,
     ):
         self.auth_token = auth_token
-        self.backend = backend or DEFAULT_DIARIZATION_BACKEND
+        self.backend = resolve_diarization_backend(backend, auth_token=auth_token)
         self.model_dir = model_dir
         self.enable_daemon_process = enable_daemon_process
         self.auto_cleanup_timeout_seconds = auto_cleanup_timeout_seconds
@@ -83,7 +88,10 @@ class DiarizationContainer:
 
     def __setstate__(self, state):
         self.auth_token = state["auth_token"]
-        self.backend = state.get("backend", DEFAULT_DIARIZATION_BACKEND)
+        self.backend = resolve_diarization_backend(
+            state.get("backend", DEFAULT_DIARIZATION_BACKEND),
+            auth_token=self.auth_token,
+        )
         self.model_dir = state.get("model_dir")
         self.enable_daemon_process = state["enable_daemon_process"]
         self.auto_cleanup_timeout_seconds = state["auto_cleanup_timeout_seconds"]

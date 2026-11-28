@@ -127,7 +127,7 @@ def cli():
     parser.add_argument("--diarization", type=str2bool, default=app_config.diarization, \
                         help="whether to perform speaker diarization")
     parser.add_argument("--diarization_backend", type=str, default=app_config.diarization_backend, choices=DIARIZATION_BACKENDS, \
-                        help="speaker diarization backend ('sherpa-onnx' default no-token, or 'pyannote-3.1')")
+                        help="speaker diarization backend ('auto' selects pyannote-3.1 when HF token is set, else sherpa-onnx)")
     parser.add_argument("--diarization_num_speakers", type=int, default=app_config.diarization_speakers, help="Number of speakers (0 for auto with sherpa-onnx)")
     parser.add_argument("--diarization_min_speakers", type=int, default=app_config.diarization_min_speakers, help="Minimum number of speakers")
     parser.add_argument("--diarization_max_speakers", type=int, default=app_config.diarization_max_speakers, help="Maximum number of speakers")

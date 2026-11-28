@@ -90,7 +90,7 @@ class ApplicationConfig:
                  alignment: str = "none",
                  # Diarization
                  auth_token: str = None, diarization: bool = False,
-                 diarization_backend: str = "sherpa-onnx",
+                 diarization_backend: str = "auto",
                  diarization_speakers: int = 2,
                  diarization_min_speakers: int = 1, diarization_max_speakers: int = 5,
                  diarization_process_timeout: int = 60,

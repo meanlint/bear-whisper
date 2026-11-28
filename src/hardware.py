@@ -462,7 +462,7 @@ def recommend_config(
     env_hints: Dict[str, str] = {}
     notes: List[str] = []
 
-    diarization_backend = "sherpa-onnx"
+    diarization_backend = "auto"
 
     # Case 1: NVIDIA CUDA GPU
     nvidia_gpus = [g for g in profile.gpus if g.vendor == "nvidia"]
@@ -564,7 +564,7 @@ def recommend_config(
             "compute_type": "int8",
             "vad_cpu_cores": vad_cores,
             "vad_parallel_devices": "",
-            "diarization_backend": "sherpa-onnx",
+            "diarization_backend": diarization_backend,
             "include_speaker_in_subtitles": False,
         }
         notes.append("Apple Silicon：默认启用 faster-whisper int8 + large-v3-turbo（稳定高速，避免 MPS 稀疏算子兼容问题）。")
@@ -604,7 +604,7 @@ def recommend_config(
         "compute_type": "int8",
         "vad_cpu_cores": min(vad_cores, 6),
         "vad_parallel_devices": "",
-        "diarization_backend": "sherpa-onnx",
+        "diarization_backend": diarization_backend,
         "include_speaker_in_subtitles": False,
     }
     return {

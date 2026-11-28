@@ -249,24 +249,54 @@ class TestAlignmentDiarizationParakeetLLM(unittest.TestCase):
         self.assertEqual(mms_tokens[3], "*")
 
     def test_diarization_word_level_turn_splitting_and_backends(self):
-        from src.diarization.diarization import Diarization, DiarizationEntry
+        from unittest.mock import patch
+        from src.diarization.diarization import (
+            DEFAULT_DIARIZATION_BACKEND,
+            Diarization,
+            DiarizationEntry,
+            resolve_diarization_backend,
+        )
 
-        # Default sherpa-onnx backend works with zero HF token
+        self.assertEqual(DEFAULT_DIARIZATION_BACKEND, "auto")
+
+        # Explicit sherpa-onnx backend works with zero HF token
         d = Diarization(backend="sherpa-onnx")
         self.assertEqual(d.backend, "sherpa-onnx")
         self.assertTrue(Diarization.has_libraries("sherpa-onnx"))
 
-        # pyannote-3.1 requires HF token when none set in env
+        # Test auto resolution and explicit pyannote-3.1 with isolated HF token state
         old_hk = os.environ.pop("HK_ACCESS_TOKEN", None)
         old_hf = os.environ.pop("HF_TOKEN", None)
+        old_hub = os.environ.pop("HUGGINGFACE_HUB_TOKEN", None)
         try:
-            with self.assertRaises(ValueError):
-                Diarization(backend="pyannote-3.1")
+            with patch("huggingface_hub.get_token", return_value=None):
+                # auto without HF token -> sherpa-onnx
+                self.assertEqual(resolve_diarization_backend("auto"), "sherpa-onnx")
+                d_auto_no_tok = Diarization(backend="auto")
+                self.assertEqual(d_auto_no_tok.backend, "sherpa-onnx")
+
+                # explicit pyannote-3.1 without HF token -> ValueError
+                with self.assertRaises(ValueError):
+                    Diarization(backend="pyannote-3.1")
+
+                # auto with explicit auth_token -> pyannote-3.1 (when pyannote.audio is installed)
+                expected_with_tok = "pyannote-3.1" if Diarization.has_libraries("pyannote-3.1") else "sherpa-onnx"
+                self.assertEqual(resolve_diarization_backend("auto", auth_token="dummy_token"), expected_with_tok)
+                d_auto_tok = Diarization(backend="auto", auth_token="dummy_token")
+                self.assertEqual(d_auto_tok.backend, expected_with_tok)
+
+                # auto with HF_TOKEN env var -> pyannote-3.1
+                with patch.dict(os.environ, {"HF_TOKEN": "dummy_env_token"}):
+                    self.assertEqual(resolve_diarization_backend("auto"), expected_with_tok)
+                    # explicit sherpa-onnx is still respected even when HF_TOKEN is present
+                    self.assertEqual(resolve_diarization_backend("sherpa-onnx"), "sherpa-onnx")
         finally:
             if old_hk is not None:
                 os.environ["HK_ACCESS_TOKEN"] = old_hk
             if old_hf is not None:
                 os.environ["HF_TOKEN"] = old_hf
+            if old_hub is not None:
+                os.environ["HUGGINGFACE_HUB_TOKEN"] = old_hub
 
         # Word-level speaker turn splitting inside a single Whisper segment
         entries = [
@@ -967,7 +997,7 @@ class TestAlignmentDiarizationParakeetLLM(unittest.TestCase):
         self.assertEqual(amd_rec["config_overrides"]["default_model_name"], "large-v3")
         self.assertEqual(amd_rec["config_overrides"]["vad_cpu_cores"], 6)
         self.assertEqual(amd_rec["config_overrides"]["vad_parallel_devices"], "0")
-        self.assertEqual(amd_rec["config_overrides"]["diarization_backend"], "sherpa-onnx")
+        self.assertEqual(amd_rec["config_overrides"]["diarization_backend"], "auto")
         self.assertEqual(amd_rec["env_hints"].get("HSA_OVERRIDE_GFX_VERSION"), "11.0.0")
 
         # 2. Generic 6-core CPU + AMD GPU on native Windows -> CPU fast mode + WSL2 hint
@@ -998,7 +1028,7 @@ class TestAlignmentDiarizationParakeetLLM(unittest.TestCase):
         nv6_rec = recommend_config(nv6)
         self.assertEqual(nv6_rec["uv_extra"], "cu124")
         self.assertEqual(nv6_rec["config_overrides"]["compute_type"], "int8_float16")
-        self.assertEqual(nv6_rec["config_overrides"]["diarization_backend"], "sherpa-onnx")
+        self.assertEqual(nv6_rec["config_overrides"]["diarization_backend"], "auto")
 
         nv24 = HardwareProfile(
             os_name="linux", arch="x86_64", cpu_model="i9", logical_cores=16, physical_cores=8, ram_gb=64.0,

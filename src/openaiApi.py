@@ -24,7 +24,12 @@ from starlette.datastructures import UploadFile
 
 from src.alignment import ALIGNMENT_VALUES, align_result
 from src.config import VAD_CHOICES, VAD_INITIAL_PROMPT_MODE_VALUES, ApplicationConfig
-from src.diarization.diarization import DIARIZATION_BACKENDS, Diarization
+from src.diarization.diarization import (
+    DIARIZATION_BACKENDS,
+    Diarization,
+    get_huggingface_token,
+    resolve_diarization_backend,
+)
 from src.diarization.diarizationContainer import DiarizationContainer
 from src.languages import LANGUAGES
 from src.llmPostProcess import LLM_TASK_VALUES, postprocess_result_with_llm
@@ -363,21 +368,14 @@ class OpenAiApi:
     def check_diarization(self, request: TranscriptionRequest):
         if not request.options["diarization"]:
             return
-        backend = request.options.get("diarization_backend") or self.app_config.diarization_backend
+        requested_backend = request.options.get("diarization_backend") or self.app_config.diarization_backend
+        backend = resolve_diarization_backend(requested_backend, auth_token=self.app_config.auth_token)
         if not Diarization.has_libraries(backend=backend):
             raise ApiError(400, f"Diarization backend '{backend}' is not available on this server",
                            param="diarization")
-        if backend == "pyannote-3.1":
-            has_token = bool(self.app_config.auth_token or os.environ.get("HK_ACCESS_TOKEN") or os.environ.get("HF_TOKEN"))
-            if not has_token:
-                try:
-                    from huggingface_hub import get_token
-                    has_token = bool(get_token())
-                except Exception:
-                    has_token = False
-            if not has_token:
-                raise ApiError(400, "pyannote-3.1 diarization requires a HuggingFace token (or use diarization_backend='sherpa-onnx')",
-                               param="diarization")
+        if backend == "pyannote-3.1" and not get_huggingface_token(self.app_config.auth_token):
+            raise ApiError(400, "pyannote-3.1 diarization requires a HuggingFace token (or use diarization_backend='auto' / 'sherpa-onnx')",
+                           param="diarization")
 
     def transcribe(self, audio_path: str, request: TranscriptionRequest) -> dict:
         options = request.options
@@ -412,7 +410,8 @@ class OpenAiApi:
         return result
 
     def _diarize(self, audio_path: str, result: dict, options: Dict[str, Any]) -> dict:
-        backend = options.get("diarization_backend") or self.app_config.diarization_backend
+        requested_backend = options.get("diarization_backend") or self.app_config.diarization_backend
+        backend = resolve_diarization_backend(requested_backend, auth_token=self.app_config.auth_token)
         if self.diarization is None or self.diarization.backend != backend:
             if self.diarization is not None:
                 self.diarization.cleanup()

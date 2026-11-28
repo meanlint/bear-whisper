@@ -16,7 +16,12 @@ import torch
 
 from src.alignment import ALIGNMENT_VALUES, align_result, has_alignment_libraries
 from src.config import VAD_CHOICES, VAD_INITIAL_PROMPT_MODE_VALUES, ApplicationConfig, VadInitialPromptMode
-from src.diarization.diarization import DIARIZATION_BACKENDS, Diarization
+from src.diarization.diarization import (
+    DEFAULT_DIARIZATION_BACKEND,
+    DIARIZATION_BACKENDS,
+    Diarization,
+    resolve_diarization_backend,
+)
 from src.diarization.diarizationContainer import DiarizationContainer
 from src.diarization.transcriptLoader import load_transcript
 from src.hooks.progressListener import ProgressListener
@@ -148,6 +153,12 @@ class WhisperTranscriber:
         active_impl = self.app_config.whisper_implementation if self.app_config else "-"
         active_dev = self.app_config.device if self.app_config else "-"
         active_ct = self.app_config.compute_type if self.app_config else "-"
+        active_diar_cfg = self.app_config.diarization_backend if self.app_config else DEFAULT_DIARIZATION_BACKEND
+        resolved_diar = resolve_diarization_backend(
+            active_diar_cfg,
+            auth_token=self.app_config.auth_token if self.app_config else None,
+        )
+        active_diar_str = f"auto -> {resolved_diar}" if active_diar_cfg == "auto" else resolved_diar
         total_jobs = len(self.session_stats)
         total_audio = sum(x["audio_duration"] for x in self.session_stats)
         total_segs = sum(x["segments_count"] for x in self.session_stats)
@@ -159,7 +170,7 @@ class WhisperTranscriber:
                 f"- **OS / Arch**: `{profile.os_name} / {profile.arch}`" + (" (WSL2)" if profile.is_wsl else ""),
                 f"- **CPU**: {profile.cpu_model} ({profile.physical_cores}C / {profile.logical_cores}T) · **RAM**: {profile.ram_gb:.1f} GB",
                 f"- **GPU**: {gpu_str} · **Accelerator**: `{rec['accelerator']}`",
-                f"- **Active Config**: implementation=`{active_impl}`, device=`{active_dev}`, compute_type=`{active_ct}`",
+                f"- **Active Config**: implementation=`{active_impl}`, device=`{active_dev}`, compute_type=`{active_ct}`, diarization=`{active_diar_str}`",
                 "",
                 "### 📈 Session Summary",
                 f"- **Completed Jobs**: `{total_jobs}` · **Total Audio**: `{total_audio:.1f}s` · **Total Segments**: `{total_segs}` · **Total Time**: `{total_elapsed:.1f}s`",
@@ -182,7 +193,7 @@ class WhisperTranscriber:
                 f"- **系统平台**：`{profile.os_name} / {profile.arch}`" + ("（WSL2）" if profile.is_wsl else ""),
                 f"- **处理器**：{profile.cpu_model}（{profile.physical_cores} 核 / {profile.logical_cores} 线程） · **内存**：{profile.ram_gb:.1f} GB",
                 f"- **主显卡**：{gpu_str} · **推荐加速方案**：`{rec['accelerator']}`",
-                f"- **当前生效配置**：引擎=`{active_impl}`，设备=`{active_dev}`，精度=`{active_ct}`",
+                f"- **当前生效配置**：引擎=`{active_impl}`，设备=`{active_dev}`，精度=`{active_ct}`，说话人分离=`{active_diar_str}`",
                 "",
                 "### 📈 本次会话累计统计",
                 f"- **完成任务数**：`{total_jobs}` ｜ **累计音频时长**：`{total_audio:.1f}s` ｜ **累计生成字幕**：`{total_segs}` 条 ｜ **累计耗时**：`{total_elapsed:.1f}s`",
@@ -213,7 +224,8 @@ class WhisperTranscriber:
             print("[Auto parallel] Using GPU devices " + str(self.parallel_device_list) + " and " + str(self.vad_cpu_cores) + " CPU cores for VAD/transcription.")
 
     def set_diarization(self, auth_token: str, enable_daemon_process: bool = True, backend: str = None, **kwargs):
-        effective_backend = backend or (self.app_config.diarization_backend if self.app_config else "sherpa-onnx")
+        requested_backend = backend or (self.app_config.diarization_backend if self.app_config else DEFAULT_DIARIZATION_BACKEND)
+        effective_backend = resolve_diarization_backend(requested_backend, auth_token=auth_token)
         if self.diarization is not None and self.diarization.backend != effective_backend:
             self.diarization.cleanup()
             self.diarization = None
@@ -234,7 +246,7 @@ class WhisperTranscriber:
                                 vocal_isolation,
                                 vad, vadMergeWindow, vadMaxMergeSize, 
                                 word_timestamps: bool = False, highlight_words: bool = False, alignment: str = "none",
-                                diarization: bool = False, diarization_backend: str = "sherpa-onnx", diarization_speakers: int = 2,
+                                diarization: bool = False, diarization_backend: str = "auto", diarization_speakers: int = 2,
                                 include_speaker_in_subtitles: bool = False,
                                 llm_postprocess: bool = False, llm_task: str = "proofread", llm_target_language: str = "简体中文"):
         return self.transcribe_webui_simple_progress(modelName, languageName, urlData, multipleFiles, microphoneData, task, 
@@ -250,7 +262,7 @@ class WhisperTranscriber:
                                          vocal_isolation,
                                          vad, vadMergeWindow, vadMaxMergeSize, 
                                          word_timestamps: bool = False, highlight_words: bool = False, alignment: str = "none",
-                                         diarization: bool = False, diarization_backend: str = "sherpa-onnx", diarization_speakers: int = 2,
+                                         diarization: bool = False, diarization_backend: str = "auto", diarization_speakers: int = 2,
                                          include_speaker_in_subtitles: bool = False,
                                          llm_postprocess: bool = False, llm_task: str = "proofread", llm_target_language: str = "简体中文",
                                          progress=gr.Progress()):
@@ -291,7 +303,7 @@ class WhisperTranscriber:
                               condition_on_previous_text: bool, fp16: bool, temperature_increment_on_fallback: float, 
                               compression_ratio_threshold: float, logprob_threshold: float, no_speech_threshold: float,
                               hallucination_silence_threshold: float, repetition_penalty: float, no_repeat_ngram_size: int,
-                              diarization: bool = False, diarization_backend: str = "sherpa-onnx", diarization_speakers: int = 2, 
+                              diarization: bool = False, diarization_backend: str = "auto", diarization_speakers: int = 2, 
                               diarization_min_speakers = 1, diarization_max_speakers = 5, include_speaker_in_subtitles: bool = False,
                               llm_postprocess: bool = False, llm_task: str = "proofread", llm_target_language: str = "简体中文",
                               llm_api_base_url: str = "", llm_api_key: str = "", llm_model: str = "", llm_prompt: str = "",
@@ -320,7 +332,7 @@ class WhisperTranscriber:
                                         condition_on_previous_text: bool, fp16: bool, temperature_increment_on_fallback: float, 
                                         compression_ratio_threshold: float, logprob_threshold: float, no_speech_threshold: float, 
                                         hallucination_silence_threshold: float, repetition_penalty: float, no_repeat_ngram_size: int,
-                                        diarization: bool = False, diarization_backend: str = "sherpa-onnx", diarization_speakers: int = 2, 
+                                        diarization: bool = False, diarization_backend: str = "auto", diarization_speakers: int = 2, 
                                         diarization_min_speakers = 1, diarization_max_speakers = 5, include_speaker_in_subtitles: bool = False,
                                         llm_postprocess: bool = False, llm_task: str = "proofread", llm_target_language: str = "简体中文",
                                         llm_api_base_url: str = "", llm_api_key: str = "", llm_model: str = "", llm_prompt: str = "",
@@ -365,7 +377,7 @@ class WhisperTranscriber:
     # Perform alignment, diarization, and/or LLM proofreading/translation on an existing JSON/SRT file
     def perform_extra(self, languageName, urlData, singleFile, whisper_file: str, 
                       highlight_words: bool = False, alignment: str = "none",
-                      diarization: bool = False, diarization_backend: str = "sherpa-onnx", diarization_speakers: int = 2,
+                      diarization: bool = False, diarization_backend: str = "auto", diarization_speakers: int = 2,
                       diarization_min_speakers = 1, diarization_max_speakers = 5, include_speaker_in_subtitles: bool = False,
                       llm_postprocess: bool = False, llm_task: str = "proofread", llm_target_language: str = "简体中文",
                       llm_api_base_url: str = "", llm_api_key: str = "", llm_model: str = "", llm_prompt: str = "",
@@ -1022,7 +1034,7 @@ if __name__ == '__main__':
     parser.add_argument("--diarization", type=str2bool, default=default_app_config.diarization, \
                         help="whether to perform speaker diarization")
     parser.add_argument("--diarization_backend", type=str, default=default_app_config.diarization_backend, choices=DIARIZATION_BACKENDS, \
-                        help="speaker diarization backend ('sherpa-onnx' default no-token, or 'pyannote-3.1')")
+                        help="speaker diarization backend ('auto' selects pyannote-3.1 when HF token is set, else sherpa-onnx)")
     parser.add_argument("--diarization_num_speakers", type=int, default=default_app_config.diarization_speakers, help="Number of speakers")
     parser.add_argument("--diarization_min_speakers", type=int, default=default_app_config.diarization_min_speakers, help="Minimum number of speakers")
     parser.add_argument("--diarization_max_speakers", type=int, default=default_app_config.diarization_max_speakers, help="Maximum number of speakers")

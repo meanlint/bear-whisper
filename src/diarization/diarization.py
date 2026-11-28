@@ -10,8 +10,54 @@ from typing import Dict, List, Optional
 import ffmpeg
 import torch
 
-DIARIZATION_BACKENDS = ["sherpa-onnx", "pyannote-3.1"]
-DEFAULT_DIARIZATION_BACKEND = "sherpa-onnx"
+DIARIZATION_BACKENDS = ["auto", "sherpa-onnx", "pyannote-3.1"]
+DEFAULT_DIARIZATION_BACKEND = "auto"
+
+
+def get_huggingface_token(auth_token: Optional[str] = None) -> Optional[str]:
+    """Return configured HuggingFace token from explicit arg, env vars, or huggingface_hub cache."""
+    for candidate in (
+        auth_token,
+        os.environ.get("HK_ACCESS_TOKEN"),
+        os.environ.get("HF_TOKEN"),
+        os.environ.get("HUGGINGFACE_HUB_TOKEN"),
+    ):
+        if candidate and str(candidate).strip():
+            return str(candidate).strip()
+    try:
+        from huggingface_hub import get_token
+
+        token = get_token()
+        if token and str(token).strip():
+            return str(token).strip()
+    except Exception:
+        pass
+    return None
+
+
+def resolve_diarization_backend(
+    backend: Optional[str],
+    auth_token: Optional[str] = None,
+    check_pyannote_lib: bool = True,
+) -> str:
+    """
+    Resolve requested diarization backend into a concrete backend ('pyannote-3.1' or 'sherpa-onnx').
+    When backend is 'auto' (or empty/None):
+      - Selects 'pyannote-3.1' if a HuggingFace token is available (and pyannote.audio is installed).
+      - Otherwise selects 'sherpa-onnx'.
+    """
+    requested = (backend or DEFAULT_DIARIZATION_BACKEND).strip().lower()
+    if requested not in DIARIZATION_BACKENDS:
+        raise ValueError(
+            f"Unsupported diarization backend '{requested}'. Expected one of: {', '.join(DIARIZATION_BACKENDS)}"
+        )
+    if requested != "auto":
+        return requested
+
+    if get_huggingface_token(auth_token):
+        if not check_pyannote_lib or Diarization.has_libraries("pyannote-3.1"):
+            return "pyannote-3.1"
+    return "sherpa-onnx"
 
 DEFAULT_DIARIZATION_MODEL_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
@@ -130,29 +176,28 @@ def _join_words_text(words: List[Dict]) -> str:
 
 class Diarization:
     def __init__(self, auth_token=None, backend: str = DEFAULT_DIARIZATION_BACKEND, model_dir: Optional[str] = None):
-        self.backend = (backend or DEFAULT_DIARIZATION_BACKEND).strip().lower()
-        if self.backend not in DIARIZATION_BACKENDS:
+        requested = (backend or DEFAULT_DIARIZATION_BACKEND).strip().lower()
+        if requested not in DIARIZATION_BACKENDS:
             raise ValueError(
-                f"Unsupported diarization backend '{self.backend}'. Expected one of: {', '.join(DIARIZATION_BACKENDS)}"
+                f"Unsupported diarization backend '{requested}'. Expected one of: {', '.join(DIARIZATION_BACKENDS)}"
             )
 
+        self.requested_backend = requested
         self.model_dir = model_dir
-        token = auth_token or os.environ.get("HK_ACCESS_TOKEN") or os.environ.get("HF_TOKEN")
-        if token is None and self.backend == "pyannote-3.1":
-            try:
-                from huggingface_hub import get_token
-                token = get_token()
-            except Exception:
-                token = None
-        self.auth_token = token
+        self.backend = resolve_diarization_backend(requested, auth_token=auth_token)
+        self.auth_token = get_huggingface_token(auth_token) if self.backend == "pyannote-3.1" else auth_token
         self.initialized = False
         self.pipeline = None
+
+        if self.requested_backend == "auto":
+            reason = "HuggingFace token detected" if self.backend == "pyannote-3.1" else "no HuggingFace token detected"
+            print(f"[Diarization] Auto-selected backend: {self.backend} ({reason})")
 
         # Only pyannote-3.1 requires a HuggingFace token
         if self.backend == "pyannote-3.1" and self.auth_token is None:
             raise ValueError(
                 "No HuggingFace API Token provided for pyannote-3.1 - please set HF_TOKEN in .env / environment, "
-                "set auth_token in config.json5, pass --auth_token, or switch diarization_backend to 'sherpa-onnx'."
+                "set auth_token in config.json5, pass --auth_token, or switch diarization_backend to 'auto' or 'sherpa-onnx'."
             )
 
     @staticmethod

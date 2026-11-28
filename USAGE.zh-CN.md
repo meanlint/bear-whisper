@@ -76,8 +76,9 @@ Bear Whisper 会根据所选模型自动路由到对应引擎，无需手动切�
 需要精准压制字幕时间轴或多人对话精细换人切分时，开启 `alignment = mms-fa`（独立子进程运行，多语种通用）。
 
 ### 说话人分离
-- **`sherpa-onnx`**（默认，CPU）：本地 ONNX 分人方案（Pyannote 3.0 分割 + 3D-Speaker ERes2Net 声纹），开箱即用；
-- **`pyannote-3.1`**（可选，GPU）：长视频精度高，需先在 HuggingFace 同意 `pyannote/speaker-diarization-3.1` 与 `pyannote/segmentation-3.0` 协议并在 `.env` 中填入 `HF_TOKEN`；
+- **`auto`**（默认）：自动检测是否已配置 HuggingFace Token（`.env` 中的 `HF_TOKEN`、`config.json5` 中的 `auth_token` 或 `huggingface-cli` 登录态）——有 Token 时自动使用 **`pyannote-3.1`**，未配置时自动使用 **`sherpa-onnx`**；
+- **`sherpa-onnx`**（CPU）：本地 ONNX 分人方案（Pyannote 3.0 分割 + 3D-Speaker ERes2Net 声纹）；
+- **`pyannote-3.1`**（GPU）：长视频精度高，需先在 HuggingFace 同意 `pyannote/speaker-diarization-3.1` 与 `pyannote/segmentation-3.0` 协议并在 `.env` 中填入 `HF_TOKEN`；
 - **干净字幕导出**：默认**取消勾选**「在字幕（SRT/VTT）中写入说话人标签」，即按换人自动拆行、但字幕里不出现 `(SPEAKER_00)` 前缀；同时 `-result.json` 始终保留完整说话人信息。
 
 ---

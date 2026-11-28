@@ -16,7 +16,7 @@
 - **打破单一引擎局限，按场景一键切换最优架构**：多数同类工具仅绑定 Whisper 家族；Bear Whisper 在同一条流水线中原生整合 **5 大识别引擎**（Faster-Whisper / OpenAI Whisper、Distil-Whisper、Qwen3-ASR、NVIDIA Parakeet-TDT v2/v3、SenseVoice-Small）——英文/欧洲语种可用非自回归 Parakeet 从根源告别复读幻觉，中文可用 Qwen3-ASR 提升准确率，纯 CPU 机器可用 SenseVoice 跑出 10–15x 实时速度，无需反复更换工具。
 - **全流程子进程显存隔离，小显存同样跑满全链路**：RoFormer 人声分离/降噪与 Meta MMS-FA 词级强制对齐均在独立子进程运行，结束后 100% 归还显存再加载识别模型，避免传统单进程串联导致的显存溢出（6 GB 显存笔记本也能顺畅跑完人声分离 + 识别 + 对齐 + 分人全套流程）。
 - **单次解码缓存 + 更精准的分段切分**：用单次解码 PCM `memmap` 缓存替代传统反复 `ffmpeg -ss` 定位，消除 VBR 音视频的时间轴漂移；默认采用轻快的 **TEN-VAD (ONNX)**，并针对超过 30 秒的连续语音在能量谷底自动寻找自然停顿切分。
-- **双后端说话人分离 + 干净字幕导出**：同时提供 GPU 加速的 `pyannote-3.1` 与 CPU `sherpa-onnx` 双后端，支持词级换人自动分句，并默认在 SRT/VTT 字幕中隐藏 `(SPEAKER_XX)` 前缀（同时在 JSON 保留完整说话人信息），无需手动二次清洗。
+- **双后端说话人分离 + 干净字幕导出**：同时提供 GPU 加速的 `pyannote-3.1` 与 CPU `sherpa-onnx` 双后端（默认 `auto` 自动识别：检测到已配置 HuggingFace Token 时用 `pyannote-3.1`，否则自动用 `sherpa-onnx`），支持词级换人自动分句，并默认在 SRT/VTT 字幕中隐藏 `(SPEAKER_XX)` 前缀（同时在 JSON 保留完整说话人信息），无需手动二次清洗。
 - **带时间轴的全局上下文 LLM 字幕精校（不止逐行机翻）**：将精确时间轴连同**整份字幕（或带完整前文滚动历史的批次）**发送给任意 OpenAI 兼容接口，不仅保持全片术语与语气一致，还能直接识别并剔除 ASR 复读幻觉、片尾水印和无意义杂音刷屏；内置 SSE 流式接收、截断抢救与超时熔断，稳定不卡死。
 - **真正跨硬件自适应与全接口覆盖**：自动探测 NVIDIA CUDA、AMD ROCm、Apple Silicon 与 CPU 并生成本机最优配置——在 AMD ROCm 显卡上自动切换 PyTorch 原生 GPU 加速，避免因底层库仅支持 CUDA 而报错或退回 CPU；一套部署同时提供双语多主题 WebUI、CLI 命令行与 OpenAI 兼容 `/v1/audio/transcriptions` 接口。
 
