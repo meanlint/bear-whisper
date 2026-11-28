@@ -78,3 +78,20 @@ Copy `.env.example` to `.env` (automatically created by `setup.sh` / `setup.ps1`
 ## 📚 Documentation
 - **[User Guide](USAGE.md)** ([简体中文](USAGE.zh-CN.md)) — WebUI walkthrough, model selection, presets, LLM post-processing, CLI, and OpenAI API
 - **[Deployment Guide](DEPLOY.md)** ([简体中文](DEPLOY.zh-CN.md)) — Cross-platform setup for NVIDIA CUDA, AMD ROCm, Apple Silicon, and CPU
+
+---
+
+## 🙏 Acknowledgements
+
+Bear Whisper stands on the shoulders of many outstanding open-source projects and research teams:
+
+- **[aadnk/whisper-webui](https://gitlab.com/aadnk/whisper-webui)** — The original Whisper WebUI codebase and Apache-2.0 foundation from which Bear Whisper is derived.
+- **[OpenAI Whisper](https://github.com/openai/whisper)**, **[SYSTRAN faster-whisper](https://github.com/SYSTRAN/faster-whisper)** & **[CTranslate2](https://github.com/OpenNMT/CTranslate2)** — Core multilingual speech recognition and high-speed inference engines.
+- **[Distil-Whisper](https://github.com/huggingface/distil-whisper)**, **[Kotoba-Whisper](https://huggingface.co/kotoba-tech)** & **[Anime-Whisper](https://huggingface.co/litagin/anime-whisper)** — Specialized distilled English and Japanese Whisper models.
+- **[Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR)** & **[FunAudioLLM SenseVoice](https://github.com/FunAudioLLM/SenseVoice)** — High-accuracy Chinese/multilingual and ultra-fast ONNX speech recognition models.
+- **[NVIDIA NeMo Parakeet-TDT](https://huggingface.co/nvidia)** — Non-autoregressive English and 25-language European ASR models.
+- **[k2-fsa / sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)** & **[TEN-VAD](https://github.com/TEN-framework/ten-vad)** — Lightweight cross-platform ONNX runtime for VAD, ASR, and speaker diarization.
+- **[audio-separator](https://github.com/nomadkaraoke/python-audio-separator)** & **RoFormer** — Mel-Band / BS-RoFormer vocal isolation and denoising.
+- **[Meta MMS-FA (torchaudio)](https://pytorch.org/audio/)** & **[uroman](https://github.com/isi-nlp/uroman)** — Multilingual word-level forced alignment.
+- **[pyannote.audio](https://github.com/pyannote/pyannote-audio)** — Neural speaker diarization.
+- **[Gradio](https://github.com/gradio-app/gradio)**, **[yt-dlp](https://github.com/yt-dlp/yt-dlp)**, **[FFmpeg](https://ffmpeg.org/)**, and **[uv](https://github.com/astral-sh/uv)** — WebUI, media fetching, audio processing, and fast Python environment management.

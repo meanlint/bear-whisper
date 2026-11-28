@@ -78,3 +78,20 @@
 ## 📚 使用与部署文档
 - **[详细使用指南](USAGE.zh-CN.md)**（[English](USAGE.md)）— WebUI 操作、模型与预设选择、LLM 校对翻译、CLI 命令行与 OpenAI 接口
 - **[跨平台部署指南](DEPLOY.zh-CN.md)**（[English](DEPLOY.md)）— NVIDIA CUDA、AMD ROCm、Apple Silicon 与 CPU 部署说明
+
+---
+
+## 🙏 致谢
+
+Bear Whisper 的实现离不开以下优秀的开源项目与研究团队：
+
+- **[aadnk/whisper-webui](https://gitlab.com/aadnk/whisper-webui)** — 本项目衍生自其开源代码库（Apache-2.0），奠定了核心架构基础。
+- **[OpenAI Whisper](https://github.com/openai/whisper)**、**[SYSTRAN faster-whisper](https://github.com/SYSTRAN/faster-whisper)** 与 **[CTranslate2](https://github.com/OpenNMT/CTranslate2)** — 多语种语音识别与高性能推理核心。
+- **[Distil-Whisper](https://github.com/huggingface/distil-whisper)**、**[Kotoba-Whisper](https://huggingface.co/kotoba-tech)** 与 **[Anime-Whisper](https://huggingface.co/litagin/anime-whisper)** — 优秀的英文蒸馏与日语专精 Whisper 模型。
+- **[Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR)** 与 **[FunAudioLLM SenseVoice](https://github.com/FunAudioLLM/SenseVoice)** — 高精度中英多语种及极速 ONNX 语音识别模型。
+- **[NVIDIA NeMo Parakeet-TDT](https://huggingface.co/nvidia)** — 高准确度、低幻觉的英文与欧洲 25 语种非自回归识别模型。
+- **[k2-fsa / sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)** 与 **[TEN-VAD](https://github.com/TEN-framework/ten-vad)** — 轻量高效的跨平台 ONNX VAD、ASR 与说话人分离引擎。
+- **[audio-separator](https://github.com/nomadkaraoke/python-audio-separator)** 与 **RoFormer** — Mel-Band / BS-RoFormer 人声分离与降噪能力。
+- **[Meta MMS-FA (torchaudio)](https://pytorch.org/audio/)** 与 **[uroman](https://github.com/isi-nlp/uroman)** — 多语种词级强制对齐。
+- **[pyannote.audio](https://github.com/pyannote/pyannote-audio)** — 神经网络说话人分离框架。
+- **[Gradio](https://github.com/gradio-app/gradio)**、**[yt-dlp](https://github.com/yt-dlp/yt-dlp)**、**[FFmpeg](https://ffmpeg.org/)** 与 **[uv](https://github.com/astral-sh/uv)** — 现代 WebUI、音视频拉取处理与极速环境管理。
