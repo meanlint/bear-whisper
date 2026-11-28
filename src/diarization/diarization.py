@@ -10,8 +10,8 @@ from typing import Dict, List, Optional
 import ffmpeg
 import torch
 
-DIARIZATION_BACKENDS = ["pyannote-3.1", "sherpa-onnx"]
-DEFAULT_DIARIZATION_BACKEND = "pyannote-3.1"
+DIARIZATION_BACKENDS = ["sherpa-onnx", "pyannote-3.1"]
+DEFAULT_DIARIZATION_BACKEND = "sherpa-onnx"
 
 DEFAULT_DIARIZATION_MODEL_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),

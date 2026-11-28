@@ -242,8 +242,8 @@
     "auth_token": null,
     // Whether to perform speaker diarization
     "diarization": false,
-    // Speaker diarization backend: "pyannote-3.1" (default, GPU, requires HF token) or "sherpa-onnx" (CPU, no HF token needed)
-    "diarization_backend": "pyannote-3.1",
+    // Speaker diarization backend: "sherpa-onnx" (default, CPU) or "pyannote-3.1" (GPU, requires HF token)
+    "diarization_backend": "sherpa-onnx",
     // The number of speakers to detect (0 or null for automatic detection with sherpa-onnx)
     "diarization_speakers": 2,
     // The minimum number of speakers to detect

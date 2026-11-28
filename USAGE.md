@@ -77,8 +77,8 @@ Runs in an isolated subprocess and releases 100% of VRAM before ASR loads:
 Enable `alignment = mms-fa` when you need frame-accurate subtitle timing or precise mid-sentence speaker turn boundaries (especially useful with `qwen3-asr` or `large-v3`).
 
 ### Speaker Diarization
-- **`pyannote-3.1`** (GPU): High accuracy on long recordings; requires `HF_TOKEN` in `.env` after accepting HuggingFace terms for `pyannote/speaker-diarization-3.1` and `pyannote/segmentation-3.0`.
-- **`sherpa-onnx`** (CPU): Runs locally via ONNX with Pyannote 3.0 segmentation + 3D-Speaker ERes2Net embeddings.
+- **`sherpa-onnx`** *(default, CPU)*: Runs locally via ONNX with Pyannote 3.0 segmentation + 3D-Speaker ERes2Net embeddings, ready out of the box without extra credentials.
+- **`pyannote-3.1`** *(optional GPU)*: High accuracy on long recordings; requires `HF_TOKEN` in `.env` after accepting HuggingFace terms for `pyannote/speaker-diarization-3.1` and `pyannote/segmentation-3.0`.
 - **Clean Subtitle Export**: By default, `Write speaker labels into SRT/VTT` is **unchecked** — subtitles split cleanly on speaker turns without cluttering lines with `(SPEAKER_00)`, while `-result.json` always retains full speaker metadata.
 
 ---

@@ -462,7 +462,7 @@ def recommend_config(
     env_hints: Dict[str, str] = {}
     notes: List[str] = []
 
-    diarization_backend = "pyannote-3.1" if profile.has_hf_token else "sherpa-onnx"
+    diarization_backend = "sherpa-onnx"
 
     # Case 1: NVIDIA CUDA GPU
     nvidia_gpus = [g for g in profile.gpus if g.vendor == "nvidia"]

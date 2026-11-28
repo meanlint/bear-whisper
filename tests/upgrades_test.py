@@ -998,7 +998,7 @@ class TestAlignmentDiarizationParakeetLLM(unittest.TestCase):
         nv6_rec = recommend_config(nv6)
         self.assertEqual(nv6_rec["uv_extra"], "cu124")
         self.assertEqual(nv6_rec["config_overrides"]["compute_type"], "int8_float16")
-        self.assertEqual(nv6_rec["config_overrides"]["diarization_backend"], "pyannote-3.1")
+        self.assertEqual(nv6_rec["config_overrides"]["diarization_backend"], "sherpa-onnx")
 
         nv24 = HardwareProfile(
             os_name="linux", arch="x86_64", cpu_model="i9", logical_cores=16, physical_cores=8, ram_gb=64.0,

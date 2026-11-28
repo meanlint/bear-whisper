@@ -213,7 +213,7 @@ class WhisperTranscriber:
             print("[Auto parallel] Using GPU devices " + str(self.parallel_device_list) + " and " + str(self.vad_cpu_cores) + " CPU cores for VAD/transcription.")
 
     def set_diarization(self, auth_token: str, enable_daemon_process: bool = True, backend: str = None, **kwargs):
-        effective_backend = backend or (self.app_config.diarization_backend if self.app_config else "pyannote-3.1")
+        effective_backend = backend or (self.app_config.diarization_backend if self.app_config else "sherpa-onnx")
         if self.diarization is not None and self.diarization.backend != effective_backend:
             self.diarization.cleanup()
             self.diarization = None
@@ -234,7 +234,7 @@ class WhisperTranscriber:
                                 vocal_isolation,
                                 vad, vadMergeWindow, vadMaxMergeSize, 
                                 word_timestamps: bool = False, highlight_words: bool = False, alignment: str = "none",
-                                diarization: bool = False, diarization_backend: str = "pyannote-3.1", diarization_speakers: int = 2,
+                                diarization: bool = False, diarization_backend: str = "sherpa-onnx", diarization_speakers: int = 2,
                                 include_speaker_in_subtitles: bool = False,
                                 llm_postprocess: bool = False, llm_task: str = "proofread", llm_target_language: str = "简体中文"):
         return self.transcribe_webui_simple_progress(modelName, languageName, urlData, multipleFiles, microphoneData, task, 
@@ -250,7 +250,7 @@ class WhisperTranscriber:
                                          vocal_isolation,
                                          vad, vadMergeWindow, vadMaxMergeSize, 
                                          word_timestamps: bool = False, highlight_words: bool = False, alignment: str = "none",
-                                         diarization: bool = False, diarization_backend: str = "pyannote-3.1", diarization_speakers: int = 2,
+                                         diarization: bool = False, diarization_backend: str = "sherpa-onnx", diarization_speakers: int = 2,
                                          include_speaker_in_subtitles: bool = False,
                                          llm_postprocess: bool = False, llm_task: str = "proofread", llm_target_language: str = "简体中文",
                                          progress=gr.Progress()):
@@ -291,7 +291,7 @@ class WhisperTranscriber:
                               condition_on_previous_text: bool, fp16: bool, temperature_increment_on_fallback: float, 
                               compression_ratio_threshold: float, logprob_threshold: float, no_speech_threshold: float,
                               hallucination_silence_threshold: float, repetition_penalty: float, no_repeat_ngram_size: int,
-                              diarization: bool = False, diarization_backend: str = "pyannote-3.1", diarization_speakers: int = 2, 
+                              diarization: bool = False, diarization_backend: str = "sherpa-onnx", diarization_speakers: int = 2, 
                               diarization_min_speakers = 1, diarization_max_speakers = 5, include_speaker_in_subtitles: bool = False,
                               llm_postprocess: bool = False, llm_task: str = "proofread", llm_target_language: str = "简体中文",
                               llm_api_base_url: str = "", llm_api_key: str = "", llm_model: str = "", llm_prompt: str = "",
@@ -320,7 +320,7 @@ class WhisperTranscriber:
                                         condition_on_previous_text: bool, fp16: bool, temperature_increment_on_fallback: float, 
                                         compression_ratio_threshold: float, logprob_threshold: float, no_speech_threshold: float, 
                                         hallucination_silence_threshold: float, repetition_penalty: float, no_repeat_ngram_size: int,
-                                        diarization: bool = False, diarization_backend: str = "pyannote-3.1", diarization_speakers: int = 2, 
+                                        diarization: bool = False, diarization_backend: str = "sherpa-onnx", diarization_speakers: int = 2, 
                                         diarization_min_speakers = 1, diarization_max_speakers = 5, include_speaker_in_subtitles: bool = False,
                                         llm_postprocess: bool = False, llm_task: str = "proofread", llm_target_language: str = "简体中文",
                                         llm_api_base_url: str = "", llm_api_key: str = "", llm_model: str = "", llm_prompt: str = "",
@@ -365,7 +365,7 @@ class WhisperTranscriber:
     # Perform alignment, diarization, and/or LLM proofreading/translation on an existing JSON/SRT file
     def perform_extra(self, languageName, urlData, singleFile, whisper_file: str, 
                       highlight_words: bool = False, alignment: str = "none",
-                      diarization: bool = False, diarization_backend: str = "pyannote-3.1", diarization_speakers: int = 2,
+                      diarization: bool = False, diarization_backend: str = "sherpa-onnx", diarization_speakers: int = 2,
                       diarization_min_speakers = 1, diarization_max_speakers = 5, include_speaker_in_subtitles: bool = False,
                       llm_postprocess: bool = False, llm_task: str = "proofread", llm_target_language: str = "简体中文",
                       llm_api_base_url: str = "", llm_api_key: str = "", llm_model: str = "", llm_prompt: str = "",
