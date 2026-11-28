@@ -38,7 +38,8 @@ chmod +x setup.sh start.sh cli.sh
 
 ### NVIDIA GPU (CUDA 12.4)
 - Requires an NVIDIA driver supporting CUDA 12.x (no system-wide CUDA Toolkit or cuDNN installation needed; `uv` manages the runtime libraries automatically);
-- Automatically configures `faster-whisper` (CTranslate2):
+- **Full-stack GPU acceleration**: supports all model families and pipeline stages out of the box — **Faster-Whisper**, **Distil-Whisper**, **Kotoba-Whisper / Anime-Whisper** (CTranslate2 CUDA), **Qwen3-ASR** (BF16/FP16 GPU), **RoFormer** vocal isolation, **MMS-FA** alignment, and **pyannote-3.1** diarization (plus CPU ONNX models **Parakeet-TDT** and **SenseVoice-Small**);
+- Automatically tunes default precision and model based on VRAM:
   - ≥ 10 GB VRAM: `float16` + `large-v3`
   - 5–9 GB VRAM: `int8_float16` + `large-v3`
   - < 5 GB VRAM: `int8` + `large-v3-turbo`

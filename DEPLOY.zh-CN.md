@@ -38,7 +38,8 @@ chmod +x setup.sh start.sh cli.sh
 
 ### 1. NVIDIA GPU（CUDA 12.4）
 - 需安装支持 CUDA 12.x 的官方显卡驱动（无需手动安装系统级 CUDA Toolkit 或 cuDNN，由 `uv` 自动管理）；
-- 自动使用 `faster-whisper`（CTranslate2）：
+- **全套模型与流水线满血加速**：原生支持全部识别引擎与后处理模块，包括 **Faster-Whisper**、**Distil-Whisper**、**Kotoba-Whisper / Anime-Whisper**（CTranslate2 CUDA）、**Qwen3-ASR**（BF16/FP16 GPU）、**RoFormer 人声分离**、**MMS-FA 词级对齐** 与 **pyannote-3.1 说话人分离**（同时兼容 **Parakeet-TDT** 与 **SenseVoice-Small** 等 ONNX 模型）；
+- 根据显存大小自动设定默认精度与默认模型（可在 WebUI 中随时自由切换任意模型）：
   - 显存 ≥ 10 GB：`float16` + `large-v3`
   - 显存 5–9 GB：`int8_float16` + `large-v3`
   - 显存 < 5 GB：`int8` + `large-v3-turbo`
