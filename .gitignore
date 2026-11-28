@@ -1,0 +1,12 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+.vscode/
+flagged/
+*.py[cod]
+*$py.class
+.env
+.venv/
+models/
+user_presets.json
+config.local.json5
+dist/
