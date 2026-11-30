@@ -10,3 +10,5 @@ models/
 user_presets.json
 config.local.json5
 dist/
+uv.lock
+*.local.md
